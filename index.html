@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoTrack - Smart Environmental Dashboard</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'eco-green': {
+                            50: '#f0fdf9',
+                            100: '#ccfbef',
+                            200: '#99f6e0',
+                            300: '#5eead4',
+                            400: '#2dd4bf',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        },
+                        'eco-blue': {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'float-slow': 'float 6s ease-in-out infinite',
+                        'float-medium': 'float 4s ease-in-out infinite',
+                        'float-fast': 'float 3s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'spin-slow': 'spin 3s linear infinite',
+                        'bounce-slow': 'bounce 2s infinite',
+                        'gradient': 'gradient 15s ease infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        gradient: {
+                            '0%, 100%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'left center'
+                            },
+                            '50%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'right center'
+                            },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- AOS (Animate On Scroll) -->
+    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #14b8a6;
+            --primary-dark: #0d9488;
+            --secondary: #0ea5e9;
+            --accent: #f59e0b;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #f0fdf9 0%, #ecfdf5 100%);
+        }
+        
+        /* Enhanced Loader Animation */
+        @keyframes rotate360 {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.2); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        
+        .animate-rotate {
+            animation: rotate360 3s ease-in-out infinite;
+        }
+        
+        /* Enhanced Ripple Effect */
+        .ripple {
+            position: relative;
+            overflow: hidden;
+            z-index: 20;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .ripple:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(20, 184, 166, 0.3);
+        }
+        
+        .ripple span {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            animation: ripple-animation 0.8s linear;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
+        }
+        
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        
+        /* Continuous Ripple on Hover */
+        .ripple-hover::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .ripple-hover:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        /* Card Flip Animation */
+        .perspective {
+            perspective: 1200px;
+        }
+        
+        .preserve-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        
+        /* Enhanced Video Background with 3D Effect */
+        .video-container {
+            position: relative;
+            height: 100vh;
+            overflow: hidden;
+            transform-style: preserve-3d;
+        }
+        
+        .video-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+            transform: translateZ(-300px) scale(4);
+        }
+        
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.4) 0%, rgba(14, 165, 233, 0.3) 100%);
+            z-index: 2;
+        }
+        
+        /* Glass Morphism Effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Enhanced Card Hover Effects */
+        .card-hover {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: linear-gradient(145deg, #ffffff, #f0f0f0);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.1);
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+        }
+        
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Floating Animation */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .float {
+            animation: float 5s ease-in-out infinite;
+        }
+        
+        /* Pulse Animation */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 3s infinite;
+        }
+        
+        /* Testimonial Carousel */
+        .testimonial-carousel {
+            display: flex;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .testimonial-slide {
+            min-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            padding: 2.5rem;
+            border-radius: 1rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+        
+        /* Glow Effect */
+        .glow {
+            box-shadow: 0 0 20px rgba(20, 184, 166, 0.3);
+        }
+        
+        .glow:hover {
+            box-shadow: 0 0 30px rgba(20, 184, 166, 0.5);
+        }
+        
+        /* Cursor Trail Effect */
+        .cursor-trail {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(20, 184, 166, 0.7);
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s;
+        }
+        
+        .cursor-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: rgba(14, 165, 233, 0.5);
+            transform: translate(-50%, -50%);
+        }
+        
+        /* Section Backgrounds */
+        .section-bg-1 {
+            background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf9 100%);
+        }
+        
+        .section-bg-2 {
+            background: linear-gradient(135deg, #f0fdf9 0%, #ecfdf5 100%);
+        }
+        
+        /* Enhanced Button Styles */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            font-weight: bold;
+            padding: 0.75rem 2rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(20, 184, 166, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(20, 184, 166, 0.4);
+        }
+        
+        /* Mobile Menu Animation */
+        .mobile-menu-enter {
+            transform: translateY(-100%);
+            opacity: 0;
+        }
+        
+        .mobile-menu-enter-active {
+            transform: translateY(0);
+            opacity: 1;
+            transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+        }
+        
+        .mobile-menu-exit {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .mobile-menu-exit-active {
+            transform: translateY(-100%);
+            opacity: 0;
+            transition: transform 0.3s ease-in, opacity 0.3s ease-in;
+        }
+        
+        /* Responsive Typography */
+        @media (max-width: 640px) {
+            .hero-title {
+                font-size: 2.5rem;
+                line-height: 1.2;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.25rem;
+            }
+        }
+        
+        /* Loading Animation */
+        @keyframes loading-bar {
+            0% { width: 0%; }
+            50% { width: 60%; }
+            100% { width: 100%; }
+        }
+        
+        .loading-bar {
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            animation: loading-bar 2s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Loader -->
+    <div id="loader" class="fixed inset-0 bg-gray-900 flex flex-col justify-center items-center z-50">
+        <div class="text-center">
+            <i class="fas fa-leaf text-eco-green-400 text-7xl animate-rotate mb-4"></i>
+            <p class="text-white text-xl mt-4">Loading EcoTrack...</p>
+        </div>
+        <div class="w-64 mt-6 bg-gray-700 rounded-full overflow-hidden">
+            <div class="loading-bar"></div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav id="navbar" class="fixed top-0 w-full z-40 bg-transparent transition-all duration-500">
+        <div class="container mx-auto px-4 sm:px-6 py-4 flex justify-between items-center text-white">
+            <div class="text-2xl font-bold cursor-pointer flex items-center" onclick="showPage('home')">
+                <i class="fas fa-leaf text-eco-green-400 mr-2"></i>
+                <span class="gradient-text">EcoTrack</span>
+            </div>
+            <div class="space-x-6 hidden md:flex">
+                <button id="nav-home" onclick="showPage('home')" class="hover:text-eco-green-300 transition-colors duration-300 font-medium">Home</button>
+                <button id="nav-graphs" onclick="showPage('graphs')" class="hover:text-eco-green-300 transition-colors duration-300 font-medium">Graphs</button>
+                <button id="nav-features" onclick="showPage('features')" class="hover:text-eco-green-300 transition-colors duration-300 font-medium">Features</button>
+            </div>
+            <button class="md:hidden text-white glass rounded-lg p-2" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden glass text-white py-4 hidden transition-all duration-500">
+            <div class="container mx-auto px-4 sm:px-6 flex flex-col space-y-4">
+                <button onclick="showPage('home')" class="hover:text-eco-green-300 text-left py-2 transition-colors duration-300">Home</button>
+                <button onclick="showPage('graphs')" class="hover:text-eco-green-300 text-left py-2 transition-colors duration-300">Graphs</button>
+                <button onclick="showPage('features')" class="hover:text-eco-green-300 text-left py-2 transition-colors duration-300">Features</button>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Home Section with Video Background -->
+        <section id="home" class="video-container">
+            <!-- Video Background -->
+            <video autoplay muted loop playsinline class="video-background">
+                <source src="https://assets.mixkit.co/videos/preview/mixkit-green-leaf-close-up-42975-large.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            
+            <!-- Video Overlay -->
+            <div class="video-overlay"></div>
+
+            <!-- Hero Content -->
+            <div class="absolute inset-0 flex flex-col justify-center items-center text-white z-30 text-center px-4 sm:px-6">
+                <h1 class="hero-title text-4xl sm:text-5xl md:text-7xl font-extrabold mb-4 sm:mb-6 drop-shadow-2xl">Small Actions, <span class="gradient-text">Big Impact.</span></h1>
+                <p class="hero-subtitle text-lg sm:text-xl md:text-2xl mb-8 sm:mb-10 max-w-2xl mx-auto drop-shadow-lg glass rounded-2xl p-4 sm:p-6">Your personal guide to a sustainable future.</p>
+                <button class="ripple ripple-hover btn-primary text-lg px-8 sm:px-10 py-3 sm:py-4 glow">
+                    <i class="fas fa-map-marker-alt mr-2"></i>Track My City
+                </button>
+            </div>
+            
+            <!-- Scroll Indicator -->
+            <div class="absolute bottom-6 sm:bottom-10 left-1/2 transform -translate-x-1/2 z-30">
+                <div class="flex flex-col items-center text-white">
+                    <span class="text-sm mb-2">Scroll to explore</span>
+                    <div class="w-6 h-10 border-2 border-white rounded-full flex justify-center">
+                        <div class="w-1 h-3 bg-white rounded-full mt-2 animate-bounce"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="py-16 sm:py-20 lg:py-24 section-bg-1 relative overflow-hidden" id="stats-section">
+            <!-- Background Pattern -->
+            <div class="absolute inset-0 opacity-5">
+                <div class="absolute top-10 left-10 w-16 sm:w-20 h-16 sm:h-20 rounded-full bg-eco-green-500 float-slow" style="animation-delay: 0s;"></div>
+                <div class="absolute top-40 right-10 sm:right-20 w-12 sm:w-16 h-12 sm:h-16 rounded-full bg-eco-blue-500 float-medium" style="animation-delay: 1s;"></div>
+                <div class="absolute bottom-20 left-1/4 w-16 sm:w-24 h-16 sm:h-24 rounded-full bg-eco-green-400 float-fast" style="animation-delay: 2s;"></div>
+            </div>
+            
+            <div class="container mx-auto px-4 sm:px-6 relative z-10">
+                <h2 class="text-3xl sm:text-4xl font-bold text-center mb-12 sm:mb-16 gradient-text">Our Environmental Impact</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 text-center">
+                    <div class="card-hover p-4 sm:p-6 rounded-xl sm:rounded-2xl">
+                        <div class="text-3xl sm:text-4xl lg:text-5xl font-bold text-eco-green-500 counter mb-2" data-target="125430">0</div>
+                        <p class="text-gray-600 font-medium text-sm sm:text-base">Trees Planted</p>
+                        <i class="fas fa-tree text-eco-green-400 text-xl sm:text-2xl mt-3 sm:mt-4"></i>
+                    </div>
+                    <div class="card-hover p-4 sm:p-6 rounded-xl sm:rounded-2xl">
+                        <div class="text-3xl sm:text-4xl lg:text-5xl font-bold text-eco-green-500 counter mb-2" data-target="8900000">0</div>
+                        <p class="text-gray-600 font-medium text-sm sm:text-base">Water Saved (Gallons)</p>
+                        <i class="fas fa-tint text-eco-blue-400 text-xl sm:text-2xl mt-3 sm:mt-4"></i>
+                    </div>
+                    <div class="card-hover p-4 sm:p-6 rounded-xl sm:rounded-2xl">
+                        <div class="text-3xl sm:text-4xl lg:text-5xl font-bold text-eco-green-500 counter mb-2" data-target="1200">0</div>
+                        <p class="text-gray-600 font-medium text-sm sm:text-base">Cities Tracked</p>
+                        <i class="fas fa-city text-purple-400 text-xl sm:text-2xl mt-3 sm:mt-4"></i>
+                    </div>
+                    <div class="card-hover p-4 sm:p-6 rounded-xl sm:rounded-2xl">
+                        <div class="text-3xl sm:text-4xl lg:text-5xl font-bold text-eco-green-500 counter mb-2" data-target="56000">0</div>
+                        <p class="text-gray-600 font-medium text-sm sm:text-base">CO₂ Reduced (Tons)</p>
+                        <i class="fas fa-cloud text-teal-400 text-xl sm:text-2xl mt-3 sm:mt-4"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Eco Facts Section -->
+        <section class="py-16 sm:py-20 lg:py-24 section-bg-2" id="eco-facts">
+            <div class="container mx-auto px-4 sm:px-6">
+                <h2 class="text-3xl sm:text-4xl font-bold text-center mb-4 gradient-text">Did You Know?</h2>
+                <p class="text-lg sm:text-xl text-center text-gray-600 mb-10 sm:mb-12 max-w-2xl mx-auto">Small facts that make a big difference in understanding our environment</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+                    <div class="eco-fact card-hover p-6 sm:p-8 rounded-xl sm:rounded-2xl cursor-pointer glow" data-aos="fade-up" onclick="openModal('fact1')">
+                        <div class="text-eco-green-500 text-center mb-4 sm:mb-6">
+                            <i class="fas fa-recycle text-4xl sm:text-5xl pulse"></i>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-center mb-3 sm:mb-4">Recycling Facts</h3>
+                        <p class="text-gray-600 text-center text-sm sm:text-base">Recycling one aluminum can saves enough energy to run a TV for three hours.</p>
+                        <div class="text-center mt-4 sm:mt-6">
+                            <span class="text-eco-green-500 font-medium text-sm sm:text-base">Learn More <i class="fas fa-arrow-right ml-1"></i></span>
+                        </div>
+                    </div>
+                    <div class="eco-fact card-hover p-6 sm:p-8 rounded-xl sm:rounded-2xl cursor-pointer glow" data-aos="fade-up" data-aos-delay="100" onclick="openModal('fact2')">
+                        <div class="text-eco-green-500 text-center mb-4 sm:mb-6">
+                            <i class="fas fa-tree text-4xl sm:text-5xl pulse"></i>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-center mb-3 sm:mb-4">Tree Benefits</h3>
+                        <p class="text-gray-600 text-center text-sm sm:text-base">A single tree can absorb as much as 48 pounds of carbon dioxide per year.</p>
+                        <div class="text-center mt-4 sm:mt-6">
+                            <span class="text-eco-green-500 font-medium text-sm sm:text-base">Learn More <i class="fas fa-arrow-right ml-1"></i></span>
+                        </div>
+                    </div>
+                    <div class="eco-fact card-hover p-6 sm:p-8 rounded-xl sm:rounded-2xl cursor-pointer glow" data-aos="fade-up" data-aos-delay="200" onclick="openModal('fact3')">
+                        <div class="text-eco-green-500 text-center mb-4 sm:mb-6">
+                            <i class="fas fa-tint text-4xl sm:text-5xl pulse"></i>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-center mb-3 sm:mb-4">Water Conservation</h3>
+                        <p class="text-gray-600 text-center text-sm sm:text-base">A leaky faucet can waste over 3,000 gallons of water per year.</p>
+                        <div class="text-center mt-4 sm:mt-6">
+                            <span class="text-eco-green-500 font-medium text-sm sm:text-base">Learn More <i class="fas fa-arrow-right ml-1"></i></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Showcase Work Section -->
+        <section class="py-16 sm:py-20 lg:py-24 section-bg-1" id="showcase">
+            <div class="container mx-auto px-4 sm:px-6">
+                <h2 class="text-3xl sm:text-4xl font-bold text-center mb-4 gradient-text">Smart Eco Tools</h2>
+                <p class="text-lg sm:text-xl text-center text-gray-600 mb-12 sm:mb-16 max-w-2xl mx-auto">Interactive tools to help you monitor and improve your environmental impact</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                    <div class="perspective">
+                        <div class="preserve-3d relative h-80 sm:h-96 cursor-pointer rounded-xl sm:rounded-2xl overflow-hidden" onclick="flipCard(this)">
+                            <div class="absolute inset-0 backface-hidden bg-white rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl p-4 sm:p-6 flex flex-col justify-center items-center card-hover">
+                                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-eco-green-100 flex items-center justify-center mb-4 sm:mb-6">
+                                    <i class="fas fa-wind text-2xl sm:text-3xl text-eco-green-500"></i>
+                                </div>
+                                <h3 class="text-lg sm:text-xl font-bold mb-2 sm:mb-3 text-center">Air Quality Monitor</h3>
+                                <p class="text-gray-600 text-center text-sm sm:text-base">Real-time tracking of air pollutants in your area.</p>
+                                <button class="mt-4 sm:mt-6 px-3 sm:px-4 py-1 sm:py-2 bg-eco-green-500 text-white rounded-full text-xs sm:text-sm">Flip to Learn More</button>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-eco-green-500 to-teal-500 text-white rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl p-4 sm:p-6 flex flex-col justify-center items-center">
+                                <h3 class="text-lg sm:text-xl font-bold mb-3 sm:mb-4 text-center">How It Works</h3>
+                                <p class="text-center mb-4 sm:mb-6 text-sm sm:text-base">Uses advanced sensors to detect PM2.5, CO2, and other harmful particles in real-time.</p>
+                                <button class="px-3 sm:px-4 py-1 sm:py-2 bg-white text-eco-green-500 rounded-full font-medium text-xs sm:text-sm">Try It Now</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="perspective">
+                        <div class="preserve-3d relative h-80 sm:h-96 cursor-pointer rounded-xl sm:rounded-2xl overflow-hidden" onclick="flipCard(this)">
+                            <div class="absolute inset-0 backface-hidden bg-white rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl p-4 sm:p-6 flex flex-col justify-center items-center card-hover">
+                                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-eco-green-100 flex items-center justify-center mb-4 sm:mb-6">
+                                    <i class="fas fa-leaf text-2xl sm:text-3xl text-eco-green-500"></i>
+                                </div>
+                                <h3 class="text-lg sm:text-xl font-bold mb-2 sm:mb-3 text-center">Carbon Footprint Calculator</h3>
+                                <p class="text-gray-600 text-center text-sm sm:text-base">Measure and reduce your environmental impact.</p>
+                                <button class="mt-4 sm:mt-6 px-3 sm:px-4 py-1 sm:py-2 bg-eco-green-500 text-white rounded-full text-xs sm:text-sm">Flip to Learn More</button>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-eco-green-500 to-teal-500 text-white rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl p-4 sm:p-6 flex flex-col justify-center items-center">
+                                <h3 class="text-lg sm:text-xl font-bold mb-3 sm:mb-4 text-center">Track Your Impact</h3>
+                                <p class="text-center mb-4 sm:mb-6 text-sm sm:text-base">Calculate emissions from travel, energy use, and consumption habits with our accurate tool.</p>
+                                <button class="px-3 sm:px-4 py-1 sm:py-2 bg-white text-eco-green-500 rounded-full font-medium text-xs sm:text-sm">Calculate Now</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="perspective">
+                        <div class="preserve-3d relative h-80 sm:h-96 cursor-pointer rounded-xl sm:rounded-2xl overflow-hidden" onclick="flipCard(this)">
+                            <div class="absolute inset-0 backface-hidden bg-white rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl p-4 sm:p-6 flex flex-col justify-center items-center card-hover">
+                                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-eco-green-100 flex items-center justify-center mb-4 sm:mb-6">
+                                    <i class="fas fa-recycle text-2xl sm:text-3xl text-eco-green-500"></i>
+                                </div>
+                                <h3 class="text-lg sm:text-xl font-bold mb-2 sm:mb-3 text-center">Waste Management Guide</h3>
+                                <p class="text-gray-600 text-center text-sm sm:text-base">Learn proper recycling and composting techniques.</p>
+                                <button class="mt-4 sm:mt-6 px-3 sm:px-4 py-1 sm:py-2 bg-eco-green-500 text-white rounded-full text-xs sm:text-sm">Flip to Learn More</button>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-eco-green-500 to-teal-500 text-white rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl p-4 sm:p-6 flex flex-col justify-center items-center">
+                                <h3 class="text-lg sm:text-xl font-bold mb-3 sm:mb-4 text-center">Reduce Landfill Waste</h3>
+                                <p class="text-center mb-4 sm:mb-6 text-sm sm:text-base">Get personalized tips to minimize waste and maximize recycling in your community.</p>
+                                <button class="px-3 sm:px-4 py-1 sm:py-2 bg-white text-eco-green-500 rounded-full font-medium text-xs sm:text-sm">Get Started</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonials Section -->
+        <section class="py-16 sm:py-20 lg:py-24 section-bg-2" id="testimonials">
+            <div class="container mx-auto px-4 sm:px-6">
+                <h2 class="text-3xl sm:text-4xl font-bold text-center mb-4 gradient-text">What People Say</h2>
+                <p class="text-lg sm:text-xl text-center text-gray-600 mb-12 sm:mb-16 max-w-2xl mx-auto">Hear from environmental activists and users who are making a difference</p>
+                <div class="relative overflow-hidden rounded-xl sm:rounded-2xl bg-white shadow-lg sm:shadow-xl p-6 sm:p-8 max-w-4xl mx-auto">
+                    <div id="testimonial-carousel" class="testimonial-carousel">
+                        <div class="testimonial-slide p-2 sm:p-4">
+                            <div class="flex flex-col md:flex-row items-center">
+                                <div class="md:w-1/3 flex justify-center mb-4 md:mb-0">
+                                    <div class="relative">
+                                        <img src="https://images.unsplash.com/photo-1494790108755-2616b612b786?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="Sarah Johnson" class="w-24 h-24 sm:w-32 sm:h-32 rounded-full object-cover shadow-lg">
+                                        <div class="absolute -bottom-2 -right-2 w-8 h-8 sm:w-10 sm:h-10 bg-eco-green-500 rounded-full flex items-center justify-center">
+                                            <i class="fas fa-quote-left text-white text-xs sm:text-sm"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="md:w-2/3 text-center md:text-left">
+                                    <h3 class="font-bold text-xl sm:text-2xl">Sarah Johnson</h3>
+                                    <p class="text-eco-green-500 mb-3 sm:mb-4">Environmental Scientist</p>
+                                    <p class="text-gray-600 text-base sm:text-lg italic">"EcoTrack has revolutionized how I monitor environmental data. The real-time insights and beautiful visualizations help me make informed decisions for my research and advocacy work. It's an indispensable tool for anyone serious about sustainability."</p>
+                                    <div class="flex justify-center md:justify-start mt-4 sm:mt-6">
+                                        <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                        <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                        <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                        <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                        <i class="fas fa-star text-yellow-400"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="testimonial-slide p-2 sm:p-4">
+                            <div class="flex flex-col md:flex-row items-center">
+                                <div class="md:w-1/3 flex justify-center mb-4 md:mb-0">
+                                    <div class="relative">
+                                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="Michael Chen" class="w-24 h-24 sm:w-32 sm:h-32 rounded-full object-cover shadow-lg">
+                                        <div class="absolute -bottom-2 -right-2 w-8 h-8 sm:w-10 sm:h-10 bg-eco-green-500 rounded-full flex items-center justify-center">
+                                            <i class="fas fa-quote-left text-white text-xs sm:text-sm"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="md:w-2/3 text-center md:text-left">
+                                    <h3 class="font-bold text-xl sm:text-2xl">Michael Chen</h3>
+                                    <p class="text-eco-green-500 mb-3 sm:mb-4">Sustainability Consultant</p>
+                                    <p class="text-gray-600 text-base sm:text-lg italic">"The carbon footprint calculator is incredibly accurate and user-friendly. My clients love the actionable insights to reduce their environmental impact. EcoTrack has become an essential part of my consulting toolkit, helping businesses transition to more sustainable practices."</p>
+                                    <div class="flex justify-center md:justify-start mt-4 sm:mt-6">
+                                        <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                        <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                        <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                        <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                        <i class="fas fa-star text-yellow-400"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="testimonial-slide p-2 sm:p-4">
+                            <div class="flex flex-col md:flex-row items-center">
+                                <div class="md:w-1/3 flex justify-center mb-4 md:mb-0">
+                                    <div class="relative">
+                                        <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="Elena Rodriguez" class="w-24 h-24 sm:w-32 sm:h-32 rounded-full object-cover shadow-lg">
+                                        <div class="absolute -bottom-2 -right-2 w-8 h-8 sm:w-10 sm:h-10 bg-eco-green-500 rounded-full flex items-center justify-center">
+                                            <i class="fas fa-quote-left text-white text-xs sm:text-sm"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="md:w-2/3 text-center md:text-left">
+                                    <h3 class="font-bold text-xl sm:text-2xl">Elena Rodriguez</h3>
+                                    <p class="text-eco-green-500 mb-3 sm:mb-4">Community Organizer</p>
+                                    <p class="text-gray-600 text-base sm:text-lg italic">"Our community has reduced waste by 30% since using EcoTrack's waste management guides. The visualizations make complex data accessible to everyone, and the actionable tips have transformed how we approach sustainability. It's been a game-changer for our local initiatives."</p>
+                                    <div class="flex justify-center md:justify-start mt-4 sm:mt-6">
+                                        <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                        <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                        <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                        <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                        <i class="fas fa-star text-yellow-400"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="prev-testimonial" class="absolute left-2 sm:left-4 top-1/2 transform -translate-y-1/2 bg-eco-green-500 text-white p-2 sm:p-3 rounded-full shadow-lg hover:bg-eco-green-600 transition-colors duration-300">
+                        <i class="fas fa-chevron-left text-sm sm:text-base"></i>
+                    </button>
+                    <button id="next-testimonial" class="absolute right-2 sm:right-4 top-1/2 transform -translate-y-1/2 bg-eco-green-500 text-white p-2 sm:p-3 rounded-full shadow-lg hover:bg-eco-green-600 transition-colors duration-300">
+                        <i class="fas fa-chevron-right text-sm sm:text-base"></i>
+                    </button>
+                    
+                    <!-- Dots Indicator -->
+                    <div class="flex justify-center mt-6 sm:mt-8">
+                        <span class="dot w-2 h-2 sm:w-3 sm:h-3 rounded-full bg-eco-green-300 mx-1 cursor-pointer" onclick="currentSlide(0)"></span>
+                        <span class="dot w-2 h-2 sm:w-3 sm:h-3 rounded-full bg-eco-green-300 mx-1 cursor-pointer" onclick="currentSlide(1)"></span>
+                        <span class="dot w-2 h-2 sm:w-3 sm:h-3 rounded-full bg-eco-green-300 mx-1 cursor-pointer" onclick="currentSlide(2)"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Graphs Section -->
+        <section id="graphs" class="hidden py-16 sm:py-20 lg:py-24 bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+            <div class="container mx-auto px-4 sm:px-6">
+                <h1 class="text-3xl sm:text-4xl font-bold text-center mb-4 gradient-text">Environmental Trends</h1>
+                <p class="text-lg sm:text-xl text-center text-gray-600 mb-12 sm:mb-16 max-w-2xl mx-auto">Interactive data visualizations to track environmental changes over time</p>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+                    <div class="card-hover bg-white p-4 sm:p-6 rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl">
+                        <h2 class="text-lg sm:text-xl font-bold mb-3 sm:mb-4 flex items-center">
+                            <i class="fas fa-wind text-eco-green-500 mr-2"></i> Air Quality Index
+                        </h2>
+                        <canvas id="aqiChart"></canvas>
+                    </div>
+                    <div class="card-hover bg-white p-4 sm:p-6 rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl">
+                        <h2 class="text-lg sm:text-xl font-bold mb-3 sm:mb-4 flex items-center">
+                            <i class="fas fa-industry text-eco-green-500 mr-2"></i> CO₂ Levels
+                        </h2>
+                        <canvas id="co2Chart"></canvas>
+                    </div>
+                    <div class="card-hover bg-white p-4 sm:p-6 rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl">
+                        <h2 class="text-lg sm:text-xl font-bold mb-3 sm:mb-4 flex items-center">
+                            <i class="fas fa-tint text-eco-blue-500 mr-2"></i> Water Usage Trends
+                        </h2>
+                        <canvas id="waterChart"></canvas>
+                    </div>
+                    <div class="card-hover bg-white p-4 sm:p-6 rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl">
+                        <h2 class="text-lg sm:text-xl font-bold mb-3 sm:mb-4 flex items-center">
+                            <i class="fas fa-trash text-teal-500 mr-2"></i> Waste Reduction
+                        </h2>
+                        <canvas id="wasteChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="hidden py-16 sm:py-20 lg:py-24 section-bg-1">
+            <div class="container mx-auto px-4 sm:px-6">
+                <h1 class="text-3xl sm:text-4xl font-bold text-center mb-4 gradient-text">Our Features</h1>
+                <p class="text-lg sm:text-xl text-center text-gray-600 mb-12 sm:mb-16 max-w-2xl mx-auto">Comprehensive tools and resources to support your environmental journey</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+                    <div class="card-hover bg-white p-6 sm:p-8 rounded-xl sm:rounded-2xl shadow-lg">
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-eco-green-100 flex items-center justify-center mr-4 sm:mr-6">
+                                <i class="fas fa-wind text-xl sm:text-2xl text-eco-green-500"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg sm:text-xl font-bold mb-2 sm:mb-3">Real-time Air Quality Monitoring</h3>
+                                <p class="text-gray-600 text-sm sm:text-base">Track air pollutants in your area with live updates and historical data. Receive alerts when air quality drops.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-hover bg-white p-6 sm:p-8 rounded-xl sm:rounded-2xl shadow-lg">
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-eco-green-100 flex items-center justify-center mr-4 sm:mr-6">
+                                <i class="fas fa-lightbulb text-xl sm:text-2xl text-eco-green-500"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg sm:text-xl font-bold mb-2 sm:mb-3">Personalized Eco Tips</h3>
+                                <p class="text-gray-600 text-sm sm:text-base">Receive customized recommendations to reduce your environmental footprint based on your location and habits.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-hover bg-white p-6 sm:p-8 rounded-xl sm:rounded-2xl shadow-lg">
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-eco-green-100 flex items-center justify-center mr-4 sm:mr-6">
+                                <i class="fas fa-tint text-xl sm:text-2xl text-eco-green-500"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg sm:text-xl font-bold mb-2 sm:mb-3">Smart Water Tracking</h3>
+                                <p class="text-gray-600 text-sm sm:text-base">Monitor your water usage and get alerts for potential savings. Compare your usage with similar households.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-hover bg-white p-6 sm:p-8 rounded-xl sm:rounded-2xl shadow-lg">
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-eco-green-100 flex items-center justify-center mr-4 sm:mr-6">
+                                <i class="fas fa-book text-xl sm:text-2xl text-eco-green-500"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg sm:text-xl font-bold mb-2 sm:mb-3">Educational Resources</h3>
+                                <p class="text-gray-600 text-sm sm:text-base">Access a library of articles, guides, and videos on sustainability. Learn from experts in the field.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-hover bg-white p-6 sm:p-8 rounded-xl sm:rounded-2xl shadow-lg">
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-eco-green-100 flex items-center justify-center mr-4 sm:mr-6">
+                                <i class="fas fa-chart-line text-xl sm:text-2xl text-eco-green-500"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg sm:text-xl font-bold mb-2 sm:mb-3">Carbon Footprint Calculator</h3>
+                                <p class="text-gray-600 text-sm sm:text-base">Measure and understand your carbon emissions with our easy-to-use tool. Set reduction goals and track progress.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-hover bg-white p-6 sm:p-8 rounded-xl sm:rounded-2xl shadow-lg">
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-eco-green-100 flex items-center justify-center mr-4 sm:mr-6">
+                                <i class="fas fa-recycle text-xl sm:text-2xl text-eco-green-500"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg sm:text-xl font-bold mb-2 sm:mb-3">Waste Management Guide</h3>
+                                <p class="text-gray-600 text-sm sm:text-base">Learn proper recycling techniques and reduce your landfill contribution. Find local recycling facilities.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gradient-to-br from-gray-900 to-gray-800 text-white py-10 sm:py-12">
+        <div class="container mx-auto px-4 sm:px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 sm:gap-8">
+                <div class="md:col-span-2">
+                    <div class="text-xl sm:text-2xl font-bold flex items-center mb-3 sm:mb-4">
+                        <i class="fas fa-leaf text-eco-green-400 mr-2"></i>
+                        <span>EcoTrack</span>
+                    </div>
+                    <p class="text-gray-400 mb-4 sm:mb-6 max-w-md text-sm sm:text-base">Monitoring our planet, one city at a time. Join us in creating a sustainable future for generations to come.</p>
+                    <div class="flex space-x-3 sm:space-x-4">
+                        <a href="#" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gray-700 flex items-center justify-center hover:bg-eco-green-500 transition-colors duration-300">
+                            <i class="fab fa-facebook-f text-xs sm:text-sm"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gray-700 flex items-center justify-center hover:bg-eco-green-500 transition-colors duration-300">
+                            <i class="fab fa-twitter text-xs sm:text-sm"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gray-700 flex items-center justify-center hover:bg-eco-green-500 transition-colors duration-300">
+                            <i class="fab fa-instagram text-xs sm:text-sm"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gray-700 flex items-center justify-center hover:bg-eco-green-500 transition-colors duration-300">
+                            <i class="fab fa-linkedin-in text-xs sm:text-sm"></i>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold mb-3 sm:mb-4">Quick Links</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-eco-green-400 transition-colors duration-300 text-sm sm:text-base">About Us</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-eco-green-400 transition-colors duration-300 text-sm sm:text-base">Our Mission</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-eco-green-400 transition-colors duration-300 text-sm sm:text-base">Blog</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-eco-green-400 transition-colors duration-300 text-sm sm:text-base">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold mb-3 sm:mb-4">Resources</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-eco-green-400 transition-colors duration-300 text-sm sm:text-base">Help Center</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-eco-green-400 transition-colors duration-300 text-sm sm:text-base">Community</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-eco-green-400 transition-colors duration-300 text-sm sm:text-base">API Documentation</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-eco-green-400 transition-colors duration-300 text-sm sm:text-base">Privacy Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-6 sm:mt-8 pt-6 sm:pt-8 text-center text-gray-500 text-sm sm:text-base">
+                <p>&copy; 2025 EcoTrack. All Rights Reserved. Made with <i class="fas fa-heart text-red-500 mx-1"></i> for our planet.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal for Eco Facts -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4 sm:mb-6">
+                <h3 id="modal-title" class="text-xl sm:text-2xl font-bold gradient-text"></h3>
+                <button onclick="closeModal()" class="text-gray-500 hover:text-gray-700 transition-colors duration-300">
+                    <i class="fas fa-times text-lg sm:text-xl"></i>
+                </button>
+            </div>
+            <div id="modal-content" class="text-gray-700 text-sm sm:text-base">
+                <!-- Modal content will be inserted here -->
+            </div>
+            <div class="mt-6 sm:mt-8 text-center">
+                <button onclick="closeModal()" class="btn-primary px-4 sm:px-6 py-2 text-sm sm:text-base">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cursor Trail Elements -->
+    <div id="cursor-trail" class="cursor-trail"></div>
+    <div id="cursor-particles"></div>
+
+    <script>
+        // Loader
+        setTimeout(() => {
+            document.getElementById('loader').style.display = 'none';
+        }, 2500);
+
+        // Enhanced Ripple Effect
+        document.querySelectorAll('.ripple').forEach(btn => {
+            btn.addEventListener('click', e => {
+                const span = document.createElement('span');
+                span.classList.add('ripple');
+                btn.appendChild(span);
+                const rect = btn.getBoundingClientRect();
+                span.style.left = (e.clientX - rect.left) + 'px';
+                span.style.top = (e.clientY - rect.top) + 'px';
+                setTimeout(() => span.remove(), 800);
+            });
+        });
+
+        // Counters with enhanced animation
+        document.querySelectorAll('.counter').forEach(counter => {
+            let target = +counter.dataset.target;
+            let count = 0;
+            let increment = target / 100;
+            
+            function update() {
+                count += increment;
+                if (count < target) {
+                    counter.innerText = Math.ceil(count).toLocaleString();
+                    requestAnimationFrame(update);
+                } else {
+                    counter.innerText = target.toLocaleString();
+                }
+            }
+            update();
+        });
+
+        // Enhanced Charts
+        new Chart(document.getElementById('aqiChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'AQI',
+                    data: [45, 52, 60, 55, 70, 65],
+                    backgroundColor: 'rgba(20, 184, 166, 0.7)',
+                    borderColor: 'rgba(20, 184, 166, 1)',
+                    borderWidth: 1,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('co2Chart'), {
+            type: 'line',
+            data: {
+                labels: ['2018', '2019', '2020', '2021', '2022', '2023'],
+                datasets: [{
+                    label: 'CO₂ (PPM)',
+                    data: [408, 411, 414, 416, 418, 421],
+                    borderColor: 'rgb(239, 68, 68)',
+                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: 'rgb(239, 68, 68)',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('waterChart'), {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Water Usage (Gallons)',
+                    data: [1200, 1100, 950, 800, 750, 700],
+                    borderColor: 'rgb(59, 130, 246)',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: 'rgb(59, 130, 246)',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('wasteChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Recycled', 'Composted', 'Landfill'],
+                datasets: [{
+                    data: [45, 25, 30],
+                    backgroundColor: [
+                        'rgba(20, 184, 166, 0.8)',
+                        'rgba(245, 158, 11, 0.8)',
+                        'rgba(239, 68, 68, 0.8)'
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 15
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // AOS
+        AOS.init({ 
+            duration: 800,
+            once: true,
+            offset: 100
+        });
+
+        // Enhanced Parallax with 3D effect for video background
+        window.addEventListener('scroll', () => {
+            const s = window.scrollY;
+            const speedVideo = 0.3;
+            
+            document.querySelector('.video-background').style.transform = `translateY(${s * speedVideo}px) translateZ(-300px) scale(4)`;
+            
+            // Navbar background change on scroll
+            if (s > 50) {
+                document.getElementById('navbar').classList.remove('bg-transparent');
+                document.getElementById('navbar').classList.add('glass', 'shadow-lg');
+            } else {
+                document.getElementById('navbar').classList.add('bg-transparent');
+                document.getElementById('navbar').classList.remove('glass', 'shadow-lg');
+            }
+        });
+
+        // Page Switch
+        function showPage(id) {
+            ['home', 'graphs', 'features'].forEach(p => {
+                const element = document.getElementById(p);
+                if (element) {
+                    element.classList.add('hidden');
+                }
+            });
+            document.getElementById(id).classList.remove('hidden');
+            window.scrollTo(0, 0);
+            
+            // Update active nav button
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.classList.remove('text-eco-green-300', 'border-b-2', 'border-eco-green-300');
+            });
+            document.getElementById(`nav-${id}`).classList.add('text-eco-green-300', 'border-b-2', 'border-eco-green-300');
+        }
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Testimonial Carousel
+        let currentTestimonial = 0;
+        const testimonials = document.querySelectorAll('.testimonial-slide');
+        const carousel = document.getElementById('testimonial-carousel');
+        const dots = document.querySelectorAll('.dot');
+        
+        document.getElementById('next-testimonial').addEventListener('click', () => {
+            currentTestimonial = (currentTestimonial + 1) % testimonials.length;
+            updateTestimonialCarousel();
+        });
+        
+        document.getElementById('prev-testimonial').addEventListener('click', () => {
+            currentTestimonial = (currentTestimonial - 1 + testimonials.length) % testimonials.length;
+            updateTestimonialCarousel();
+        });
+        
+        function updateTestimonialCarousel() {
+            carousel.style.transform = `translateX(-${currentTestimonial * 100}%)`;
+            
+            // Update dots
+            dots.forEach((dot, index) => {
+                if (index === currentTestimonial) {
+                    dot.classList.remove('bg-eco-green-300');
+                    dot.classList.add('bg-eco-green-500', 'w-3', 'sm:w-4');
+                } else {
+                    dot.classList.remove('bg-eco-green-500', 'w-3', 'sm:w-4');
+                    dot.classList.add('bg-eco-green-300');
+                }
+            });
+        }
+        
+        function currentSlide(n) {
+            currentTestimonial = n;
+            updateTestimonialCarousel();
+        }
+
+        // Card Flip
+        function flipCard(card) {
+            card.classList.toggle('rotate-y-180');
+        }
+
+        // Modal for Eco Facts
+        const modalFacts = {
+            fact1: {
+                title: "Recycling Facts",
+                content: `<p class="mb-3 sm:mb-4">Recycling one aluminum can saves enough energy to run a TV for three hours. Recycling has numerous environmental benefits:</p>
+                <ul class="list-disc pl-4 sm:pl-5 mb-3 sm:mb-4 space-y-1 sm:space-y-2">
+                    <li><strong>Reduces landfill waste:</strong> Recycling diverts materials from landfills, extending their lifespan.</li>
+                    <li><strong>Conserves natural resources:</strong> Using recycled materials reduces the need for raw material extraction.</li>
+                    <li><strong>Saves energy:</strong> Manufacturing with recycled materials typically requires less energy than using virgin materials.</li>
+                    <li><strong>Reduces greenhouse gas emissions:</strong> Recycling processes generally produce fewer emissions than manufacturing from scratch.</li>
+                </ul>
+                <p>By recycling just one ton of paper, we can save 17 trees, 7,000 gallons of water, and 463 gallons of oil.</p>`
+            },
+            fact2: {
+                title: "Tree Benefits",
+                content: `<p class="mb-3 sm:mb-4">A single tree can absorb as much as 48 pounds of carbon dioxide per year. Trees provide numerous environmental benefits:</p>
+                <ul class="list-disc pl-4 sm:pl-5 mb-3 sm:mb-4 space-y-1 sm:space-y-2">
+                    <li><strong>Provide oxygen:</strong> One large tree can supply a day's supply of oxygen for up to four people.</li>
+                    <li><strong>Improve air quality:</strong> Trees absorb pollutants like nitrogen oxides, ammonia, sulfur dioxide, and ozone.</li>
+                    <li><strong>Conserve water:</strong> Shade from trees reduces water evaporation from thirsty lawns.</li>
+                    <li><strong>Support wildlife:</strong> Trees provide food, protection, and homes for birds and many other animals.</li>
+                </ul>
+                <p>Strategically placed trees can reduce air conditioning needs by 30% and save 20-50% in heating energy costs.</p>`
+            },
+            fact3: {
+                title: "Water Conservation",
+                content: `<p class="mb-3 sm:mb-4">A leaky faucet can waste over 3,000 gallons of water per year. Water conservation is crucial for our planet:</p>
+                <ul class="list-disc pl-4 sm:pl-5 mb-3 sm:mb-4 space-y-1 sm:space-y-2">
+                    <li><strong>Preserves freshwater ecosystems:</strong> Reducing water use helps maintain healthy aquatic environments.</li>
+                    <li><strong>Reduces energy consumption:</strong> Treating and pumping water requires significant energy.</li>
+                    <li><strong>Saves money on utility bills:</strong> Using less water directly reduces water bills.</li>
+                    <li><strong>Ensures water availability:</strong> Conservation helps ensure sufficient water for future generations.</li>
+                </ul>
+                <p>If everyone in the U.S. fixed household water leaks, we could save nearly 1 trillion gallons of water annually.</p>`
+            }
+        };
+
+        function openModal(factId) {
+            const modal = document.getElementById('modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalContent = document.getElementById('modal-content');
+            
+            modalTitle.textContent = modalFacts[factId].title;
+            modalContent.innerHTML = modalFacts[factId].content;
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            const modal = document.getElementById('modal');
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Cursor Trail Effect
+        const cursorTrail = document.getElementById('cursor-trail');
+        const cursorParticles = document.getElementById('cursor-particles');
+        let mouseX = 0;
+        let mouseY = 0;
+        let trailX = 0;
+        let trailY = 0;
+        let particles = [];
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function animateCursor() {
+            // Move trail cursor
+            trailX += (mouseX - trailX) * 0.1;
+            trailY += (mouseY - trailY) * 0.1;
+            cursorTrail.style.left = trailX + 'px';
+            cursorTrail.style.top = trailY + 'px';
+            
+            // Create particles occasionally
+            if (Math.random() < 0.3) {
+                createParticle(mouseX, mouseY);
+            }
+            
+            // Animate particles
+            particles.forEach((particle, index) => {
+                particle.x += particle.vx;
+                particle.y += particle.vy;
+                particle.alpha -= 0.01;
+                
+                if (particle.alpha <= 0) {
+                    particles.splice(index, 1);
+                } else {
+                    particle.element.style.left = particle.x + 'px';
+                    particle.element.style.top = particle.y + 'px';
+                    particle.element.style.opacity = particle.alpha;
+                }
+            });
+            
+            requestAnimationFrame(animateCursor);
+        }
+
+        function createParticle(x, y) {
+            const particle = document.createElement('div');
+            particle.classList.add('cursor-particle');
+            document.body.appendChild(particle);
+            
+            particles.push({
+                element: particle,
+                x: x,
+                y: y,
+                vx: (Math.random() - 0.5) * 2,
+                vy: (Math.random() - 0.5) * 2,
+                alpha: 1
+            });
+            
+            // Remove particle after animation
+            setTimeout(() => {
+                if (particle.parentNode) {
+                    particle.parentNode.removeChild(particle);
+                }
+            }, 1000);
+        }
+
+        // Initialize cursor animation
+        animateCursor();
+
+        // Auto-rotate testimonials
+        setInterval(() => {
+            currentTestimonial = (currentTestimonial + 1) % testimonials.length;
+            updateTestimonialCarousel();
+        }, 8000);
+    </script>
+</body>
+</html>
