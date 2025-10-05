@@ -72,5 +72,5 @@ A beautiful, interactive environmental dashboard built with modern web technolog
 ### Quick Start
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/ecotrack-dashboard.git
+   git clone https://github.com/Ayush-Awasthi431/EcoTrack
    cd ecotrack-dashboard
