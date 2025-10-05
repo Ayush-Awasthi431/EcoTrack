@@ -6,7 +6,7 @@ A beautiful, interactive environmental dashboard built with modern web technolog
 
 ## 🌿 Live Demo
 
-[View Live Demo](https://yourusername.github.io/ecotrack-dashboard)
+[View Live Demo](https://ayush-awasthi431.github.io/EcoTrack/)
 
 ## 📋 Table of Contents
 
